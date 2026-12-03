@@ -1,0 +1,63 @@
+# Audit report: length-6 cyclic words, exceptional-prime support (and extension to L = 4, 5, 7)
+
+Environment: fresh clone of New-Working-Bench (byte-identical to the working files); Python + sympy + scipy only.
+Reproduce: `python verify_all.py; python verify_every_word.py; python verify_lower_bounds.py; python verify_stageC2.py; python verify_stageC3.py; python verify_pairs.py; python verify_census.py`
+
+## 1. Verified from stored exact data (no solver in the verification path)
+| Claim | Verifier |
+|---|---|
+| 4096 words = 4049 LP-feasible (exact primal-dual certificates, <=2 positive penalties) + 47 LP-infeasible (exact Farkas) | verify_every_word.py |
+| exact s_min for all 4049 feasible words: 3027 / 950 / 72 | verify_lower_bounds.py |
+| 700 rotation classes = 689 feasible + 11 infeasible (4 locally coverable, 7 locally infeasible; 47 words) | verify_census.py |
+| census: s_min classes 511 / 163 / 15; gap histogram 674 / 7 (1/2) / 3 (1) / 4 (3/2) / 1 (2) | verify_census.py |
+| all 15 s_min=2 classes: every one of the 16 supports of size <=2 (all five exceptional primes) is either an exact optimal dual or strictly below q_LP; unique attaining pair; distribution {7,11}x5 {7,13}x5 {11,13}x4 {13,37}x1 | verify_pairs.py |
+| 21 period-three classes: strict complementarity, face dimensions, witnesses, integer lower bounds | verify_stageC3.py |
+
+Additional exact results (verify_wheels.py, standalone, definition-only): all 689 explicit wheels verify; for 681 of the 689 classes q_DP is certified EXACTLY by (exact LP certificate: q_DP >= ceil(q_LP)) + (verified wheel: q_DP <= #primes), with no DP, solver or search. The remaining 8 classes (113113, 119119, 173173, 177177, 179179, 193193, 379379, 799799) have q_DP > ceil(q_LP); their lower bounds are the Stage C arguments (exact dual budget test + short cores / parity / branch coverage; DP and MILP agree).
+Structural sanity check (structural_stats.py): the proven bound s_min <= #non-dominated exceptional primes has 0 violations at L=4,5,6,7.
+
+## 2. Model/mask-universe audit
+* exceptional masks = direct residue enumeration: 0 mismatches, all words, L = 4,5,6,7
+* ordinary masks = direct recurrence simulation: complete for all primes 7 <= p < 300000 and every generated mask reproduced (L=4,5,6,7; L=7: 577,856 masks, largest prime ~5e7); primes above the bound: p | N_{i,e} algebra + factorization completeness (every N_{i,e} = product of listed prime powers, all factors prime): L=4,5,6,7, 0 failures
+* mask systems rotation-equivariant (prime-labelled, hence capacity-preserving): 0 mismatches, L=4,5,6,7
+* explicit integer wheels (modulus + CRT x0) verified from the DEFINITION for all 689 classes (no mask data): endpoint condition, selected endings never intercepted, rejected endings intercepted; wheel size = q_DP
+* q_DP: exhaustive DP == MILP on all 689 classes; DFS agrees on the 21 period-three classes
+* bug found and fixed in my own checker (p=7 ordinary for L != 6); L=6 unaffected (7 | R_6)
+
+## 3. Extension to other lengths (same pipeline; exact LP/s_min certificates; q_DP by DP for L<=5, MILP for L=7 with every wheel verified)
+| L | words | classes | locally infeasible (words) | LP-infeasible, locally coverable (words) | feasible (words) | max s_min | integrality gaps |
+|---|---|---|---|---|---|---|---|
+| 4 | 256 | 70 | 16 | 5 | 235 | 1 | none |
+| 5 | 1024 | 208 | 10 | 3 | 1011 | 1 | none |
+| 6 | 4096 | 700 | 42 | 5 | 4049 | 2 | 15 of 689 classes |
+| 7 | 16384 | 2344 | 35 | 3 | 16346 | 0 | 1 class (3377937: q_LP 35/2, q_DP 18) |
+| 8 | 65536 | 8230 | 40 | 9 | 65487 | 3 (one class: 11111111, support {11,73,101}) | 17 classes with fractional q_LP (all q_DP = ceil(q_LP)); beyond-ceiling gaps: none |
+| 9 | 262144 | 29144 | 54 | 3 | 262087 | 1 (811 classes, every one with support {37}) | 25 classes with fractional q_LP (denominator 2; all q_DP = ceil(q_LP)); beyond-ceiling gaps: none |
+The L=4 classification reproduces the earlier independent result (16 / 5 / 235).
+
+## 4. Corrections to the two status documents
+* q_LP = Q(all five exceptional primes), not "Q(empty ...)".
+* 113113: minimum pair is {11,13} (Q({7,11}) = 20/3 < 7).
+* Document tables of branch-wise MAX coverage for 193193 / 379379 reproduce; the quoted COUNTS of optimal selections (84, 44, 204, 128) do not (immaterial to any bound).
+
+## 5. Still open / limits
+* The problem definition itself (alphabet {1,3,7,9}; primes 2,5 excluded; 3 and other exceptional primes handled mod p) is taken as given. L=4 agreement with the earlier framework supports consistency, not independence.
+* q_DP lower bounds for the 689 classes rest on exhaustive DP (cross-checked by MILP; DFS only on 21 classes); there is no short certificate. Short human proofs exist for 7 of the 8 beyond-ceiling classes; 379379 at N=8 is a finite branch computation (max core coverage 13 < 14).
+* L=7 integer optima: solver-reported (DP cross-check on 16 classes incl. the gap class); wheels (upper bounds) exact.
+* Structural statements are observations on the classes tested, not theorems. CORRECTION (supersedes an earlier version of this line): "s_min = 0 implies q_DP = q_LP" is FALSE (L=7, class 3377937: s_min=0, q_LP = 35/2, q_DP = 18). What holds in every class tested is  s_min = 0  =>  eps := q_DP - ceil(q_LP) = 0  (57 + 200 + 511 + 2336 classes at L=4,5,6,7). eps > 0 occurs at L=6 (8 classes, all period-three, all with s_min >= 1) and in NO class at L=4,5,7,8,9 (all censuses exhaustive; L=8: 8223 and L=9: 29135 feasible classes, eps = 0 in every one).
+  CORRECTION: "s_min = 2 occurs only at L=6" and "s_min <= 2 for every feasible word" are specific to L <= 7: at L=8 the class 11111111 has s_min = 3 (q_LP = 47/8, q_DP = 6; exact certificates, all 2-subsets certified below q_LP).
+
+## 6a. Full L = 8 census (supersedes the sample below; census_general.py with WL=8, results in general_L/census_L8.json)
+8230 classes: 8223 LP-feasible, 5 locally infeasible, 2 LP-infeasible but locally coverable (40 / 9 / 65487 words); no LP-feasible class is integer-infeasible.
+s_min over classes: 0: 7461, 1: 754, 2: 7, 3: 1. eps = q_DP - ceil(q_LP) = 0 in all 8223 classes, so q_DP is certified exactly in every class by (exact LP certificate) + (wheel verified from the definition); the MILP is not needed for any L=8 conclusion.
+s_min >= 2 classes (minimum supports now EXACTLY audited by general_L/gen_pairs_general.py: for each class every support of size < s_min is certified strictly below q_LP, and exactly one support of size s_min attains q_LP; log: general_L/gen_pairs_L8_log.txt): 11111111 {11,73,101}; 11113333, 17179393, 33737737, 77979979, 99999999 {11,101}; 11777139 {11,73}; 17379197 {11,137}. All contain prime 11.
+Sanity: s_min <= #non-dominated exceptional primes holds (0 violations); s_min = 0 => eps = 0 holds (7461 classes).
+
+## 6b. Full L = 9 census (census_general.py, WL=9, run in two slices; general_L/census_L9.json)
+29144 classes: 29135 LP-feasible, 6 locally infeasible, 3 LP-infeasible but locally coverable (262087 / 54 / 3 words = 262144). s_min over classes: 0: 28324, 1: 811; every s_min = 1 class has the single support {37} (exceptional primes 3 and 333667 are never needed). eps = 0 in all 29135 feasible classes, so q_DP is certified exactly in every class by exact LP bound + verified wheel. Sanity: s_min <= #non-dominated primes holds (0 violations); s_min = 0 => eps = 0 holds (28324 classes); 15 of the s_min = 0 classes have fractional q_LP (hence q_DP > q_LP by rounding only).
+
+## 6. Out-of-sample test at L = 8 (earlier 320-class sample; now subsumed by 6a) (census_L8_test.py; all LP/s_min certificates exact, q_DP by MILP with every wheel verified)
+Tested: all 70 half-periodic classes (abcdabcd, where 10^4+1 = 73*137 divides B) + 250 random other classes (a sample, NOT exhaustive).
+* half-periodic: 69 LP-feasible, 1 LP-infeasible; s_min {0:61, 1:6, 2:1, 3:1}; eps = 0 in all 69.
+* random sample: 250 LP-feasible; s_min {0:219, 1:30, 2:1}; eps = 0 in all 250.
+Prediction tested: because L=6 beyond-ceiling classes were period-three words (1001 | B) with a large exceptional share of the mask universe and few ordinary masks, the analogous L=8 half-periodic words were expected to produce eps > 0. NOT CONFIRMED. The post-hoc L=6 rule (ordinary masks <= 11 and >= 4 exceptional masks of size >= 3), which caught 8/8 but had 4 false positives in-sample, also fails out of sample (11111111: 2 ordinary masks, 4 big exceptional masks, eps = 0; 99999999: 0 ordinary masks, eps = 0). The L=6 feature analysis (eps_features.py) is therefore descriptive only; no structural explanation of why eps > 0 arises only at L=6 is established.
