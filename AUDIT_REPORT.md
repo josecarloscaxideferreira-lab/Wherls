@@ -96,3 +96,19 @@ census_general.py, WL=10, ten slices; merged file general_L/census_L10.json. All
 * q_LP denominators seen: 1 (104,647 classes), 2 (278), 3 (18), 4 (6).
 * At L=10, s_min = 0 => eps = 0 holds in all 94,097 classes (it fails at L=12, section 7).
 * Because eps>0 exists, q_DP is NOT certified by LP bound + wheel alone for these 51 classes; their lower bounds rest on the exhaustive search (no short certificate).
+
+
+## 9. Attempt to characterise the L = 10 half-periodic gap classes (negative result, descriptive only)
+Half-periodic classes (abcde abcde): 204 LP-feasible; 49 with eps>0, plus the integer-infeasible 9999999999.
+* Divisibility of B by 3, 41, 271 (B = 100001*K, 100001 = 11*9091, so 11 and 9091 always divide B) does NOT predict gaps: gap rate 38/131 = 29% when none of 3, 41, 271 divides B; 11/67 = 16% when only 3 does.
+* Gaps live inside s_min >= 1: of the 112 half-periodic classes with s_min = 1, 49 (44%) have eps>0; none of the 89 with s_min = 0 does.
+* At L=10 EVERY class with s_min = 1 has a single-prime support from {11, 41, 271}, and all 51 gap classes (half-periodic or not) have support {11}: 51 of the 8,393 classes with support {11} (0.6%; 49 of the 110 half-periodic ones), 0 of the 2,231 with support {41} and 0 of the 20 with support {271}.
+* This is NOT a general rule: at L=6 gap classes include support {13} (119119, and others), so "support contains 11" does not carry across lengths.
+No clean characterisation (in terms of digit counts, divisibility flags, or LP fractionality) was found; the gap rate within the half-periodic family is high (about 25%) but unexplained.
+
+
+## 10. Obstruction cores for the nine smallest L = 10 gap classes (general_L/cores_general.py, parity_general.py; exact duals, branching search)
+Classes (q_LP -> q_DP): 1777717777 (19/2 -> 11), 7779977799 (10 -> 11), 1117711177 (19/2 -> 12, two failing levels), 1133311333 (11 -> 12), 1177311773 (21/2 -> 12), 1737917379 (11 -> 12), 1771917719 (11 -> 12), 1993319933 (11 -> 12).
+* Every first failing level has a COUNTING obstruction (infeasible only because of the mask budget N; the core stays coverable with more masks), a core of 11-12 events, a single capacity (prime 11) and one or two overlap-forced events. No size-independent (odd-cycle / capacity+overlap) core appears, unlike five of the eight L=6 classes.
+* The L=6 size/parity argument does NOT transfer: at L=10 large ordinary masks (size >= 3) exist besides the exceptional ones, and size counting alone leaves N-mask exact covers open (e.g. 7779977799: sizes 4+5+8 plus seven size-2 masks gives exactly 10 masks). The L=10 lower bounds therefore rest on the exhaustive search; no short human argument was found.
+Only these nine were analysed (time limit); the other 42 L=10 gap classes were not.
