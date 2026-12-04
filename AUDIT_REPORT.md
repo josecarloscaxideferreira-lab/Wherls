@@ -96,3 +96,40 @@ census_general.py, WL=10, ten slices; merged file general_L/census_L10.json. All
 * q_LP denominators seen: 1 (104,647 classes), 2 (278), 3 (18), 4 (6).
 * At L=10, s_min = 0 => eps = 0 holds in all 94,097 classes (it fails at L=12, section 7).
 * Because eps>0 exists, q_DP is NOT certified by LP bound + wheel alone for these 51 classes; their lower bounds rest on the exhaustive search (no short certificate).
+
+
+## 9. Attempt to characterise the L = 10 half-periodic gap classes (negative result, descriptive only)
+Half-periodic classes (abcde abcde): 204 LP-feasible; 49 with eps>0, plus the integer-infeasible 9999999999.
+* Divisibility of B by 3, 41, 271 (B = 100001*K, 100001 = 11*9091, so 11 and 9091 always divide B) does NOT predict gaps: gap rate 38/131 = 29% when none of 3, 41, 271 divides B; 11/67 = 16% when only 3 does.
+* Gaps live inside s_min >= 1: of the 112 half-periodic classes with s_min = 1, 49 (44%) have eps>0; none of the 89 with s_min = 0 does.
+* At L=10 EVERY class with s_min = 1 has a single-prime support from {11, 41, 271}, and all 51 gap classes (half-periodic or not) have support {11}: 51 of the 8,393 classes with support {11} (0.6%; 49 of the 110 half-periodic ones), 0 of the 2,231 with support {41} and 0 of the 20 with support {271}.
+* This is NOT a general rule: at L=6 gap classes include support {13} (119119, and others), so "support contains 11" does not carry across lengths.
+No clean characterisation (in terms of digit counts, divisibility flags, or LP fractionality) was found; the gap rate within the half-periodic family is high (about 25%) but unexplained.
+
+
+## 10. Obstruction cores for the nine smallest L = 10 gap classes (general_L/cores_general.py, parity_general.py; exact duals, branching search)
+Classes (q_LP -> q_DP): 1777717777 (19/2 -> 11), 7779977799 (10 -> 11), 1117711177 (19/2 -> 12, two failing levels), 1133311333 (11 -> 12), 1177311773 (21/2 -> 12), 1737917379 (11 -> 12), 1771917719 (11 -> 12), 1993319933 (11 -> 12).
+* Every first failing level has a COUNTING obstruction (infeasible only because of the mask budget N; the core stays coverable with more masks), a core of 11-12 events, a single capacity (prime 11) and one or two overlap-forced events. No size-independent (odd-cycle / capacity+overlap) core appears, unlike five of the eight L=6 classes.
+* The L=6 size/parity argument does NOT transfer: at L=10 large ordinary masks (size >= 3) exist besides the exceptional ones, and size counting alone leaves N-mask exact covers open (e.g. 7779977799: sizes 4+5+8 plus seven size-2 masks gives exactly 10 masks). The L=10 lower bounds therefore rest on the exhaustive search; no short human argument was found.
+Only these nine were analysed (time limit); the other 42 L=10 gap classes were not.
+
+### 10b. Second batch (22 of the 51 L = 10 gap classes now analysed)
+Further classes: 1171711717, 1179911799, 1197711977, 1197911979, 1199911999, 1331713317, 1339313393, 1731917319, 1779317793, 3399733997, 7777977779, 1111911119, 1113711137, 1117311173 (and 1177311773 etc. from batch 1).
+* Counting obstructions with capacity {11} only remain the rule. One exception: 1197911979 (q_LP 12 -> 13) has a SIZE-INDEPENDENT core of just 2 events (capacity of prime 11 plus forced-overlap events 2:3, 3:1, 6:3), a short conflict obstruction of the L=6 capacity+overlap type.
+* In the counting cases the minimal core usually has exactly N+1 events (N = failing budget). Structure checked in 1179911799 and 1197711977 (core_structure.py): every allowed mask meets the core in exactly ONE event except a single prime-11 exceptional mask, which meets it in three; all 30 events are forced (exact-once). This is a near-packing structure, but the lower bound is NOT a pure counting/pigeonhole argument (using the 3-event mask would leave N-1 masks sufficient by count); it also needs the exact-once overlap constraints. No short proof was derived; the 29 remaining classes were not analysed.
+
+### 10c. All 51 L = 10 gap classes analysed (cores_general.py, structure_all.py; results in general_L/cores_L10_*.json, structure_all.json)
+* 56 failing levels (5 classes have two): 54 COUNTING obstructions and 2 size-independent capacity+overlap obstructions (1197911979: 2-event core; 1173333997: 3-event core; both use only the capacity of prime 11 plus forced-overlap events). In every one of the 56 levels the only capacity in the minimal core is that of prime 11.
+* 49 of the counting levels have a minimal core of exactly N+1 events (N = failing budget). In ALL 49, the allowed masks that meet the core in two or more events are exceptional masks of prime 11 only (1 to 3 such masks, meeting the core in 2 to 5 events); every other allowed mask meets the core in at most one event. Since at most one prime-11 mask can be used, counting alone would permit N+2-t masks (t = largest intersection), so the bound is NOT a pigeonhole argument by itself; the exact-once overlap constraints are also needed.
+* The remaining 5 counting levels (second failing levels of the five classes 1117711177, 1171711717, 1333313333, 1113311133, 1137711377) have much larger cores (N+5 or N+6 events) in which several ordinary masks also meet the core in two or more events.
+* No short human proof was derived for any counting level. Interpretation (not proved): at L=10 the LP can split the single capacity of prime 11 fractionally between masks in a way no integer cover can mimic.
+
+
+## 11. Short, independently verified proofs for two L = 10 gap classes (general_L/proof_certs_L10.json, verify_proof_certs.py)
+verify_proof_certs.py uses no solver: (1) exact dual feasibility with objective N = q_LP; (2) recomputed slacks; (3) exhaustive case analysis of the core events; (4) explicit wheel verified from the definition. Output:
+* 1197911979: q_LP = 12 (exact dual), no integer cover with <= 12 masks, 13-prime wheel  =>  q_DP = 13.
+* 1173333997 (not half-periodic): q_LP = 21, no integer cover with <= 21 masks, 22-prime wheel  =>  q_DP = 22.
+
+Hand proof for 1197911979 (all numbers checkable from the stored dual): an N=12 cover would give N - q_LP = 0 = sum(mask slack) + sum w_e(cover_e - 1) + sum lambda_p(1 - c_p), all terms >= 0, so every used mask has slack 0 and every event with w_e > 0 (all 30) is covered exactly once. Event 7:3 can only be covered by a tight mask: the prime-7 mask A = {0:3,1:3,2:3,5:3,6:3,7:3} or the prime-11 mask B = {3:1,5:3,6:9,7:3,9:1} (the masks of primes 619 and 9091 have positive slack). Event 8:1 can only be covered by the prime-47 mask C = {1:3,3:1,6:3,8:1} or the prime-11 mask D = {0:3,1:9,2:3,4:1,8:1} (primes 113 and 9091 have positive slack). A with C overlap on 1:3 and 6:3; A with D overlap on 0:3 and 2:3; B with C overlap on 3:1; B with D both use the single allowed mask of prime 11. Every branch violates exact-once or the prime-11 capacity, so no 12-mask cover exists; a 13-prime wheel exists, so q_DP = 13.
+
+Status: these two are the only L = 10 gap classes with a size-independent core; the other 49 have counting obstructions with no short proof. Together with the five L = 6 size-independent classes, 7 of the 59 gap classes analysed at L = 6 and 10 have short certified proofs.
