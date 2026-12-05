@@ -42,7 +42,7 @@ def run(w,N=None,maxcuts=30,tlim=60):
         r=linprog(np.ones(m),A_ub=-G,b_ub=-g,bounds=(0,None),method="highs"); return r
     r=lp(); print(w,"N =",N,"| allowed masks",m,"| forced events",len(Fo),"| LP value",(round(r.fun,6) if r.status==0 else r.status),flush=True)
     for it in range(maxcuts):
-        if r.fun>N+1e-7: break
+        if r.status!=0 or r.fun>N+1e-7: break
         xs=r.x; R=len(rows); G=np.array(rows,float); g=np.array(rhs,float)
         # variables: t (R binary) | s (m integer) | k (int) | rr (binary)
         nv=R+m+2; cvec=np.zeros(nv); cvec[R:R+m]=xs; cvec[R+m]=-1; cvec[R+m+1]=-1     # minimise  sum s x* - k - rr  (= -violation)
@@ -57,7 +57,7 @@ def run(w,N=None,maxcuts=30,tlim=60):
         if not mr.success or -mr.fun<1e-6: print("  no violated zero-half cut found (iteration",it,")"); break
         z=np.round(mr.x).astype(int); t=z[:R]; s=z[R:R+m]; k=int(z[R+m]); rr=int(z[R+m+1])
         rows.append([int(a) for a in s]); rhs.append(k+rr); desc.append(("cut",it)); cuts.append(dict(rows=[desc[i] for i in range(R) if t[i]],s=[int(a) for a in s],rhs=k+rr))
-        r=lp(); print(f"  cut {it+1}: uses {int(t.sum())} rows, violation {-mr.fun:.3f}, new LP value {r.fun:.6f}",flush=True)
-    print("final LP value",round(r.fun,6),"> N" if r.fun>N+1e-7 else "(not above N)")
+        r=lp(); print(f"  cut {it+1}: uses {int(t.sum())} rows, violation {-mr.fun:.3f}, new LP value {(round(r.fun,6) if r.status==0 else "infeasible")}",flush=True)
+    print("final LP value",("infeasible" if r.status!=0 else round(r.fun,6)),"> N" if (r.status!=0 or r.fun>N+1e-7) else "(not above N)")
     return N,v,ev,T,Fo,rows,rhs,desc,cuts,r
 if __name__=="__main__": run(sys.argv[1],int(sys.argv[2]) if len(sys.argv)>2 else None)
