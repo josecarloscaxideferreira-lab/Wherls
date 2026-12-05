@@ -11,7 +11,7 @@ from sympy import isprime
 from audit_masks import *
 from stageC_lib import build, check_dual
 pk=lambda s:tuple(map(int,s.split(":")))
-C=json.load(open("cg_certs2.json")); census=json.load(open(f"census_L{L}.json"))
+import os; C=json.load(open(os.environ.get("CGFILE","cg_certs2.json"))); census=json.load(open(f"census_L{L}.json"))
 done=0; exact=0; partial=[]
 for w,ct in sorted(C.items()):
     d=tuple(map(int,w)); v=build(d); ev=event_list(d); nm=len(v); q=F(ct["q_lp"]); N=ct["N"]; b=N-q
@@ -44,8 +44,9 @@ for w,ct in sorted(C.items()):
         rows.append(s); rhs.append(cu["rhs"]); names.append(("cut",it)); index[("cut",it)]=len(rows)-1
     y={index[ref(r)]:F(val) for r,val in ct["final_dual"]}                       # (4) final dual
     assert all(val>=0 for val in y.values())
-    assert all(sum(val*rows[i][j] for i,val in y.items())<=1 for j in range(m)),(w,"dual infeasible")
-    bound=sum(val*rhs[i] for i,val in y.items()); assert bound>N and bound==F(ct["bound"]),(w,bound)
+    far=ct.get('farkas',False)
+    assert all(sum(val*rows[i][j] for i,val in y.items())<=(0 if far else 1) for j in range(m)),(w,"dual infeasible")
+    bound=sum(val*rhs[i] for i,val in y.items()); assert bound==F(ct["bound"]) and (bound>0 if far else bound>N),(w,bound)
     lb=N+1; val=census[w]["q_dp"]; line=f"{w}: q_LP={q}, no cover with <= {N} masks ({m} allowed masks, {len(Fo)} forced events, {len(ct['cuts'])} cut(s), {len(Ds)} stored dual(s), bound {float(bound):.3f})"
     if "wheel" in ct:                                                              # (5) wheel from the definition
         ps=ct["wheel"]["primes"]; Wm=int(ct["wheel"]["W"]); x0=int(ct["wheel"]["x0"])
