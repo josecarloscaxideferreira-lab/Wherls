@@ -66,7 +66,7 @@ Prediction tested: because L=6 beyond-ceiling classes were period-three words (1
 
 
 ## 7. Latest results and corrections (L = 10 sample, L = 12 sample)
-Method as in section 3 (exact LP/s_min certificates; q_DP by MILP with every wheel verified from the definition; selected claims re-checked by exhaustive branching search, general_L/verify_L10.py, verify_L12*.py). These are SAMPLES: L=10: all 208 half-periodic classes (abcde abcde) + 6767 random classes of ~104,900; L=12: all 700 half-periodic classes + 3489 random classes of ~350,000.
+Method as in section 3 (exact LP/s_min certificates; q_DP by MILP with every wheel verified from the definition; selected claims re-checked by exhaustive branching search, general_L/verify_L10.py, verify_L12*.py). These are SAMPLES: L=10: all 208 half-periodic classes (abcde abcde) + 6767 random classes of ~104,900; L=12: all 700 half-periodic classes + 3489 random classes of the 1,398,500 L=12 rotation classes (an earlier version of this line said ~350,000, which was wrong).
 
 | L | sample | feasible classes | eps > 0 | integer-infeasible (LP-feasible) | s_min distribution |
 |---|---|---|---|---|---|
@@ -170,3 +170,11 @@ Three proof types, each checked by a solver-free verifier in exact arithmetic:
 verify_all_gap_classes.py: for all 59 gap classes every level M in [ceil(q_LP), q_DP - 1] has a verified certificate and a verified explicit wheel has exactly q_DP primes; so q_DP is proved exactly for all 59 classes, with no search and no solver in the verification path.
 WORDING CORRECTION: a level-N certificate excludes covers with exactly N masks (the gap identity N - q_LP = ... is applied to a cover of size N), not covers with at most N masks as some verifier messages and earlier text suggest; covers with fewer masks are excluded by the certificates of the lower levels and by q_LP. For eps = 2 both levels are certified, as the consolidation check enforces.
 Remaining caveats: the verifiers check internal consistency of each certificate and rely on the stated gap-identity reduction (standard weak-duality algebra, not re-derived by code); the problem definition is taken as given; L = 12 and larger are samples only; no explanation of WHY gaps occur at L = 6 and 10 (prime-11 pattern at L = 10) has been proved.
+
+
+## 16. L = 12: obstruction structure and certificates for the 11 known gap classes (sample-based; general_L/cg_certs_L12.py, one_L12.py, second_level_certs_L12.json)
+CORRECTION: L = 12 has 1,398,500 rotation classes (4^12/12), not ~350,000; at ~23 classes/s a full census would take about 17 hours, so only samples were run (700 half-periodic + 3,489 random classes; 11 classes with eps > 0 found: 9 half-periodic, 2 not).
+* The eight doubled words (ww) of the L=6 gap classes reproduce the SAME obstruction types and capacity primes as at L=6 (e.g. 379379379379: counting cores of 8 and 14 events with capacities {7,13}; 173173173173: capacity+overlap with {7,13}); so the 'prime 11 only' pattern is specific to L=10 and is NOT universal.
+* The two other classes differ: 191919191919 has s_min = 0, yet its integer problem is bound by capacities {13,37,101} (a size-independent core at the first level, a 13-event counting core at the second); 177777793193 (not half-periodic, s_min = 3) has a 20-event counting core with capacities {7,11,13}. 173797971793 (26 -> 27) closes by one cut.
+* Certificates (same three proof types, solver-free verifiers): first levels for all 11 classes (7 Farkas-after-cuts or exact-cover infeasible, 4 by one cut; 9 classes determined exactly); second levels for the two eps = 2 classes: 379379379379 by branching on primes 7 and 13 (15 branches), 191919191919 by branching on primes 13, 37, 101 (1,183 branches, 1,171 LP-infeasible with Farkas multipliers, 12 finite with bound >= 9 > 8; the second-level system needs no stored dual). verify_all_gap_classes.py: 70 gap classes (L=6: 8, L=10: 51, L=12: 11) have a complete certificate chain with a verified wheel of exactly q_DP primes.
+* Caveats: the L=12 list is whatever the samples found, not a census; the q_DP of unsampled classes is unknown.
