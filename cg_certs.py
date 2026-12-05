@@ -11,6 +11,19 @@ def build_cert(w,N):
     buf=io.StringIO()
     with contextlib.redirect_stdout(buf): out=cs.run(w,N=N,maxcuts=14,tlim=30)
     Nn,v,ev,T,Fo,rows,rhs,desc,cuts,r=out
+    if r.status==2:                                   # LP infeasible: exact Farkas certificate
+        Gf=np.array(rows,float); gf=np.array(rhs,float); m=len(T)
+        fr=linprog(-gf,A_ub=Gf.T,b_ub=np.zeros(m),bounds=(0,1),method="highs")
+        for yy in rat_vec(fr.x):
+            if any(t<0 for t in yy): continue
+            Gx=[[F(int(a)) for a in row] for row in rows]; gx=[F(int(b)) for b in rhs]
+            if all(sum(yy[i]*Gx[i][j] for i in range(len(Gx)))<=0 for j in range(m)) and sum(yy[i]*gx[i] for i in range(len(Gx)))>0:
+                DL=cs.LAST_DUALS
+                def dd0(d):
+                    kind,x=d; return [kind, key(x) if kind in ("eq+","eq-","cov") else x]
+                return {"N":N,"q_lp":c[w]["q_lp"],"farkas":True,"duals":[{"w":{key(e):str(t) for e,t in W.items()},"lam":{str(p):str(t) for p,t in LAM.items()}} for W,LAM in DL],
+                        "cuts":[{"rows":[dd0(d) for d in cu["rows"]],"s":cu["s"],"rhs":cu["rhs"]} for cu in cuts],"final_dual":[[dd0(desc[i]),str(yy[i])] for i in range(len(yy)) if yy[i]!=0],"bound":str(sum(yy[i]*gx[i] for i in range(len(Gx))))}
+        return None
     if r.status!=0 or r.fun<=N+1e-7: return None
     G=[[F(int(a)) for a in row] for row in rows]; g=[F(int(b)) for b in rhs]; m=len(T)
     y=-np.array(r.ineqlin.marginals)           # dual of  -Gx <= -g

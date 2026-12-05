@@ -14,3 +14,12 @@ all 1 second-level certificates verified
 L=6: 8 gap classes; every required level certified and wheel size = q_DP for 8
 L=10: 51 gap classes; every required level certified and wheel size = q_DP for 51
 total classes with a complete certificate chain: 59 | incomplete: []
+== L=12 first-level certificates
+VERIFIED 11 certificates; q_DP determined exactly for 9; partial (needs a further level): 2 ['191919191919', '379379379379']
+== L=12 second levels
+all 2 second-level certificates verified
+== consolidation
+L=6: 8 gap classes; every required level certified and wheel size = q_DP for 8
+L=10: 51 gap classes; every required level certified and wheel size = q_DP for 51
+L=12: 11 gap classes; every required level certified and wheel size = q_DP for 11
+total classes with a complete certificate chain: 70 | incomplete: []
