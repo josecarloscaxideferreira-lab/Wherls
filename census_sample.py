@@ -19,7 +19,7 @@ NS=int(os.environ.get('NSAMP','250')); allw=[tuple(random.choice(D) for _ in ran
 others=sorted({rot(d) for d in allw if d[:L//2]!=d[L//2:]})
 print(f"L={L}: {len(half)} half-periodic classes, {len(others)} random other classes; exceptional {EXCEPTIONAL}",flush=True)
 out={}; t0=time.time()
-for tag,lst in (("half",half),("other",others)):
+for tag,lst in ((("other",others),) if os.environ.get("SKIPHALF") else (("half",half),("other",others))):
     for n,d in enumerate(lst):
         w="".join(map(str,d)); v=build(d); ev=event_list(d)
         rec={"tag":tag}
@@ -45,7 +45,7 @@ for tag,lst in (("half",half),("other",others)):
                 rec.update(status="lp_feasible",q_lp=str(q),s_min=k,q_dp=qdp,eps=None if qdp is None else qdp-math.ceil(q),
                            nord=len(ordm),nexc=nexc,big=big,act=len(act))
         out[w]=rec
-        json.dump(out,open(f'census_L{L}_sample.json','w')) if n%50==0 else None
+        json.dump(out,open(f"census_L{L}_{os.environ.get('OUT','sample')}.json",'w')) if n%50==0 else None
         if n%50==0: print(tag,n,w,rec.get("status"),rec.get("q_lp"),rec.get("q_dp"),rec.get("s_min"),round(time.time()-t0),flush=True)
         pass
-json.dump(out,open(f"census_L{L}_sample.json","w")); print("DONE",flush=True)
+json.dump(out,open(f"census_L{L}_{os.environ.get('OUT','sample')}.json","w")); print("DONE",flush=True)
